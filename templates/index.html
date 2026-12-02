@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f8">
+  <title>WaterIA — Monitoramento</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="WaterIA início">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C12 9 7 14.2 7 20a9 9 0 0 0 18 0c0-5.8-5-11-9-17Z"/><path d="M11.5 21a4.5 4.5 0 0 0 4.5 4.5"/></svg></span>
+        <span>water<span>ia</span><small>MONITORAMENTO HÍDRICO</small></span>
+      </a>
+      <div class="side-label">VISÃO GERAL</div>
+      <a class="nav-item active" href="#overview"><span class="nav-icon">◫</span> Painel</a>
+      <a class="nav-item" href="#history"><span class="nav-icon">⌁</span> Histórico</a>
+      <a class="nav-item" href="#alerts"><span class="nav-icon">♧</span> Alertas <span id="alert-count" class="nav-count">0</span></a>
+      <div class="side-label side-label-spaced">DISPOSITIVO</div>
+      <div class="device-chip"><span class="device-icon">⌁</span><span>Reservatório 01<small>ESP32 · JSN-SR04T</small></span><span class="tiny-dot" id="side-dot"></span></div>
+      <div class="sidebar-bottom"><div class="lab-badge">PROTÓTIPO ACADÊMICO</div><p>Monitoramento com leituras do ESP32.</p><div class="version">WATERIA <span>v1.0</span></div></div>
+    </aside>
+
+    <main class="main" id="overview">
+      <header class="topbar">
+        <div><div class="eyebrow">MONITORAMENTO EM TEMPO REAL</div><h1>Visão geral <span class="live-pill"><i id="live-dot"></i><span id="online-label">Conectando...</span></span></h1></div>
+        <div class="top-actions"><div class="last-update"><span class="pulse-icon">◷</span><span>ÚLTIMA LEITURA<strong id="last-update">Aguardando dados</strong></span></div><button id="calibration-open" class="button button-outline"><span>⚙</span> Calibração</button></div>
+      </header>
+
+      <section class="alert-banner hidden" id="alert-banner" aria-live="polite">
+        <div class="alert-symbol">!</div><div class="alert-copy"><div class="alert-heading"><span id="alert-method">ANÁLISE AUTOMÁTICA</span><time id="alert-time"></time></div><strong id="alert-title">Anomalia detectada</strong><p id="alert-reason"></p></div><button class="alert-dismiss" id="alert-ack" aria-label="Reconhecer alerta">×</button>
+      </section>
+
+      <section class="metrics-grid" aria-label="Leituras atuais">
+        <article class="metric-card level-metric"><div class="metric-top"><span class="metric-label">NÍVEL ATUAL</span><span class="metric-icon aqua-icon">↕</span></div><div class="metric-value"><span id="level-cm">—</span><small>cm</small></div><div class="metric-foot"><span class="metric-dot blue-dot"></span>Altura estimada da coluna d'água</div><div class="metric-accent"></div></article>
+        <article class="metric-card"><div class="metric-top"><span class="metric-label">RESERVATÓRIO</span><span class="metric-icon teal-icon">◉</span></div><div class="metric-value"><span id="level-pct">—</span><small>%</small></div><div class="progress-track"><span id="level-progress"></span></div><div class="metric-foot"><span id="liters">— L</span><span>capacidade estimada</span></div></article>
+        <article class="metric-card"><div class="metric-top"><span class="metric-label">DISTÂNCIA DO SENSOR</span><span class="metric-icon violet-icon">⌖</span></div><div class="metric-value"><span id="distance">—</span><small>cm</small></div><div class="metric-foot"><span class="metric-dot violet-dot"></span>JSN-SR04T · leitura sem contato</div></article>
+        <article class="metric-card"><div class="metric-top"><span class="metric-label">STATUS DO SISTEMA</span><span class="metric-icon green-icon">✓</span></div><div class="status-value"><i id="status-dot"></i><span id="status-text">Aguardando ESP32</span></div><div class="metric-foot"><span id="sample-count">0 leituras</span><span>armazenadas localmente</span></div></article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel tank-panel">
+          <div class="panel-heading"><div><span class="section-kicker">NÍVEL DO RESERVATÓRIO</span><h2>Leitura ao vivo</h2></div><span class="live-tag"><i></i> AO VIVO</span></div>
+          <div class="tank-stage">
+            <div class="tank-scale"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+            <div class="tank-wrap"><div class="tank-cap"></div><div class="tank-body"><div class="water-fill" id="tank-fill"><div class="water-surface"></div><div class="water-shimmer"></div></div><div class="tank-mark mark-1"></div><div class="tank-mark mark-2"></div><div class="tank-mark mark-3"></div><div class="tank-mark mark-4"></div><span class="tank-center-value" id="tank-pct">—%</span></div><div class="tank-base"></div></div>
+            <div class="tank-side"><span>NÍVEL ATUAL</span><strong id="tank-liters">— <small>L</small></strong><span>de <b id="capacity-label">10 L</b></span><div class="tank-side-line"></div><span>ALTURA DA ÁGUA</span><strong class="side-cm" id="tank-height">— <small>cm</small></strong></div>
+          </div>
+          <div class="tank-foot"><span><i class="legend-water"></i>Água monitorada</span><span>Representação visual estimada</span></div>
+          <div class="expansion-strip"><span><i class="extension-dot"></i><b>Entrada / bomba</b><small>Não configurada</small></span><span><i class="extension-dot"></i><b>Fluxo de saída</b><small>Sensor opcional</small></span><span class="expansion-note">Expansão do protótipo</span></div>
+        </article>
+
+        <article class="panel chart-panel" id="history">
+          <div class="panel-heading chart-heading"><div><span class="section-kicker">SÉRIE HISTÓRICA</span><h2>Variação do nível</h2></div><select id="chart-range" class="range-select" aria-label="Quantidade de leituras"><option value="30">Últimas 30 leituras</option><option value="60">Últimas 60 leituras</option><option value="120" selected>Últimas 120 leituras</option></select></div>
+          <div class="chart-legend"><span><i></i> Nível da água (%)</span><span id="chart-period">Aguardando medições</span></div>
+          <div class="chart-wrap"><svg id="chart" viewBox="0 0 760 260" preserveAspectRatio="none" role="img" aria-label="Gráfico histórico do nível da água"><defs><linearGradient id="areaGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#21a9a5" stop-opacity=".19"/><stop offset="100%" stop-color="#21a9a5" stop-opacity="0"/></linearGradient></defs><g id="chart-grid"></g><path id="chart-area" fill="url(#areaGradient)" d=""></path><path id="chart-line" d=""></path><g id="chart-points"></g></svg><div class="chart-empty" id="chart-empty">As leituras recebidas aparecerão aqui.</div></div>
+          <div class="chart-axis"><span id="axis-start">—</span><span id="axis-mid">—</span><span id="axis-end">—</span></div>
+        </article>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="panel alerts-panel" id="alerts"><div class="panel-heading"><div><span class="section-kicker">EVENTOS DO SISTEMA</span><h2>Alertas recentes</h2></div><span class="count-badge" id="history-alert-count">0 eventos</span></div><div class="alert-list" id="alert-list"><div class="empty-state"><span>✓</span><p>Nenhum alerta registrado.</p><small>Eventos de queda anormal aparecerão aqui.</small></div></div></article>
+        
+      </section>
+      <footer class="footer"><span>WaterIA · protótipo acadêmico IoT embarcado</span><span>Os alertas indicam anomalias de nível, não confirmam vazamentos.</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="calibration-modal" role="dialog" aria-modal="true" aria-labelledby="calibration-title">
+    <div class="modal"><div class="modal-head"><div><span class="section-kicker">AJUSTES DO DISPOSITIVO</span><h2 id="calibration-title">Calibração</h2></div><button class="modal-close" id="calibration-close" aria-label="Fechar">×</button></div><p class="modal-description">Informe a distância medida do sensor até a água com o reservatório vazio e cheio. Essas referências convertem distância em porcentagem.</p>
+      <form id="settings-form"><label>Distância com reservatório vazio <span>cm</span><input name="empty_distance_cm" type="number" min="1" step="0.1" required></label><label>Distância com reservatório cheio <span>cm</span><input name="full_distance_cm" type="number" min="0" step="0.1" required></label><label>Altura útil do reservatório <span>cm</span><input name="tank_height_cm" type="number" min="1" step="0.1" required></label><label>Capacidade estimada <span>L</span><input name="capacity_liters" type="number" min="1" step="0.1" required></label><label>Limite de queda rápida <span>p.p. em 30 s</span><input name="drop_threshold_pct" type="number" min="1" max="100" step="0.5" required></label><div class="modal-note"><span>i</span><p>O Isolation Forest usa as últimas 20 ou mais leituras para aprender o padrão recente. Antes disso, o protótipo usa o limite de queda rápida configurado.</p></div><div class="form-feedback" id="settings-feedback"></div><div class="modal-actions"><button type="button" class="button button-outline" id="calibration-cancel">Cancelar</button><button type="submit" class="button button-primary">Salvar calibração</button></div></form>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
